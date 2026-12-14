@@ -1,20 +1,44 @@
 {
-  "root_gap": 3600,
+  "root_gap": 2200,
   "frames": [
     {
       "file": "billie-programmers-anim1.png",
+      "x": 435,
+      "y": 526,
+      "gap": 60
+    },
+    {
+      "file": "billie-programmers-anim2.png",
+      "x": 435,
+      "y": 526,
+      "gap": 180
+    },
+    {
+      "file": "billie-programmers-anim3.png",
+      "x": 435,
+      "y": 526,
+      "gap": 70
+    },
+    {
+      "file": "billie-programmers-anim4.png",
+      "x": 0,
+      "y": 0,
+      "gap": 380
+    },
+    {
+      "file": "billie-programmers-anim5.png",
       "x": 380,
       "y": 188,
       "gap": 60
     },
     {
-      "file": "billie-programmers-anim2.png",
+      "file": "billie-programmers-anim6.png",
       "x": 380,
       "y": 188,
       "gap": 130
     },
     {
-      "file": "billie-programmers-anim3.png",
+      "file": "billie-programmers-anim7.png",
       "x": 380,
       "y": 188,
       "gap": 60

@@ -1,0 +1,47 @@
+{
+  "root_gap": 2550,
+  "frames": [
+    {
+      "file": "billie-platypus-anim1.png",
+      "x": 379,
+      "y": 478,
+      "gap": 100
+    },
+    {
+      "file": "billie-platypus-anim2.png",
+      "x": 378,
+      "y": 449,
+      "gap": 160
+    },
+    {
+      "file": "billie-platypus-anim3.png",
+      "x": 541,
+      "y": 477,
+      "gap": 100
+    },
+    {
+      "file": "billie-platypus-anim4.png",
+      "x": 539,
+      "y": 448,
+      "gap": 170
+    },
+    {
+      "file": "billie-platypus-anim5.png",
+      "x": 361,
+      "y": 164,
+      "gap": 60
+    },
+    {
+      "file": "billie-platypus-anim6.png",
+      "x": 361,
+      "y": 164,
+      "gap": 130
+    },
+    {
+      "file": "billie-platypus-anim7.png",
+      "x": 361,
+      "y": 164,
+      "gap": 60
+    }
+  ]
+}

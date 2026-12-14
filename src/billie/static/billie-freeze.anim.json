@@ -1,0 +1,23 @@
+{
+  "root_gap": 4800,
+  "frames": [
+    {
+      "file": "billie-freeze-anim1.png",
+      "x": 395,
+      "y": 173,
+      "gap": 60
+    },
+    {
+      "file": "billie-freeze-anim2.png",
+      "x": 395,
+      "y": 173,
+      "gap": 130
+    },
+    {
+      "file": "billie-freeze-anim3.png",
+      "x": 395,
+      "y": 173,
+      "gap": 60
+    }
+  ]
+}

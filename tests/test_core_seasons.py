@@ -10,6 +10,15 @@ from billie.core import Billie, TTYHandler, setup_arguments
 
 
 class TestSeasonArgument:
+    @pytest.mark.parametrize("name", seasons.SEASONS)
+    def test_all_themes_can_be_forced(self, name):
+        ns = setup_arguments().parse_args(["--season", name])
+        b = _make_billie(ns.season)
+        b.setup_seasonal()
+        assert b.billie_path.name == seasons.SEASONS[name]["pic"]
+        for suffix in (".txt", ".png", ".anim.json"):
+            assert b.billie_path.with_suffix(suffix).is_file()
+
     def test_season_flag_accepts_valid_season(self):
         parser = setup_arguments()
         ns = parser.parse_args(["--season", "halloween"])

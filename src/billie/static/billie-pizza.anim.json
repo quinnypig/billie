@@ -1,20 +1,50 @@
 {
-  "root_gap": 3600,
+  "root_gap": 1700,
   "frames": [
     {
       "file": "billie-pizza-anim1.png",
+      "x": 426,
+      "y": 660,
+      "gap": 170
+    },
+    {
+      "file": "billie-pizza-anim2.png",
+      "x": 426,
+      "y": 660,
+      "gap": 240
+    },
+    {
+      "file": "billie-pizza-anim3.png",
+      "x": 426,
+      "y": 660,
+      "gap": 100
+    },
+    {
+      "file": "billie-pizza-anim4.png",
+      "x": 426,
+      "y": 660,
+      "gap": 110
+    },
+    {
+      "file": "billie-pizza-anim5.png",
+      "x": 426,
+      "y": 660,
+      "gap": 420
+    },
+    {
+      "file": "billie-pizza-anim6.png",
       "x": 349,
       "y": 163,
       "gap": 60
     },
     {
-      "file": "billie-pizza-anim2.png",
+      "file": "billie-pizza-anim7.png",
       "x": 349,
       "y": 163,
       "gap": 130
     },
     {
-      "file": "billie-pizza-anim3.png",
+      "file": "billie-pizza-anim8.png",
       "x": 349,
       "y": 163,
       "gap": 60

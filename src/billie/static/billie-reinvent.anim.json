@@ -1,23 +1,41 @@
 {
-  "root_gap": 3600,
+  "root_gap": 1700,
   "frames": [
     {
       "file": "billie-reinvent-anim1.png",
-      "x": 333,
-      "y": 102,
-      "gap": 60
+      "x": 396,
+      "y": 458,
+      "gap": 220
     },
     {
       "file": "billie-reinvent-anim2.png",
-      "x": 332,
+      "x": 333,
       "y": 102,
-      "gap": 130
+      "gap": 140
     },
     {
       "file": "billie-reinvent-anim3.png",
+      "x": 332,
+      "y": 102,
+      "gap": 260
+    },
+    {
+      "file": "billie-reinvent-anim4.png",
+      "x": 332,
+      "y": 102,
+      "gap": 160
+    },
+    {
+      "file": "billie-reinvent-anim5.png",
+      "x": 332,
+      "y": 102,
+      "gap": 590
+    },
+    {
+      "file": "billie-reinvent-anim6.png",
       "x": 333,
       "y": 102,
-      "gap": 60
+      "gap": 140
     }
   ]
 }

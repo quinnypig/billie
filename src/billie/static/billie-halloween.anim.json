@@ -1,5 +1,5 @@
 {
-  "root_gap": 50,
+  "root_gap": 690,
   "frames": [
     {
       "file": "billie-halloween-anim1.png",
@@ -30,6 +30,24 @@
       "x": 414,
       "y": 508,
       "gap": 110
+    },
+    {
+      "file": "billie-halloween-anim6.png",
+      "x": 486,
+      "y": 740,
+      "gap": 100
+    },
+    {
+      "file": "billie-halloween-anim7.png",
+      "x": 486,
+      "y": 732,
+      "gap": 940
+    },
+    {
+      "file": "billie-halloween-anim8.png",
+      "x": 486,
+      "y": 741,
+      "gap": 90
     }
   ]
 }

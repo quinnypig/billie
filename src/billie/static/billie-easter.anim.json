@@ -1,20 +1,44 @@
 {
-  "root_gap": 3600,
+  "root_gap": 2200,
   "frames": [
     {
       "file": "billie-easter-anim1.png",
+      "x": 0,
+      "y": 0,
+      "gap": 120
+    },
+    {
+      "file": "billie-easter-anim2.png",
+      "x": 0,
+      "y": 0,
+      "gap": 260
+    },
+    {
+      "file": "billie-easter-anim3.png",
+      "x": 0,
+      "y": 0,
+      "gap": 90
+    },
+    {
+      "file": "billie-easter-anim4.png",
+      "x": 0,
+      "y": 0,
+      "gap": 380
+    },
+    {
+      "file": "billie-easter-anim5.png",
       "x": 373,
       "y": 240,
       "gap": 60
     },
     {
-      "file": "billie-easter-anim2.png",
+      "file": "billie-easter-anim6.png",
       "x": 373,
       "y": 240,
       "gap": 130
     },
     {
-      "file": "billie-easter-anim3.png",
+      "file": "billie-easter-anim7.png",
       "x": 373,
       "y": 240,
       "gap": 60

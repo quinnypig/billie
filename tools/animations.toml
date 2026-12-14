@@ -11,8 +11,15 @@
 #   glow     box + kind = "saber" (blue blade) or "candle" (dark cutouts that
 #            light up, e.g. a jack-o'-lantern face).
 #   twinkle  box = a dark glittery area that sparkles.
-#   chase    bulbs = [x, y] centres in order, radius = glow size, then blink.
+#   chase    bulbs = [x, y] centres along the wire. Playback skips neighbours.
+#            radius = glow size. Or list gleams as [x, y, radius, gap_ms]
+#            for a fixed sequence. Billie blinks after the last light.
 #   pulse    boxes = shapes on transparent background that beat like hearts.
+#   led      centre + colour = activity lamp, two flashes before a blink.
+#   invoice  paper = lower part of the invoice, eyes = shocked eyes.
+#   ear      box = floppy ear and room to swing, hinge = attachment point.
+#   drip     box = free end of a cheese strand with space below it.
+#   key      box = fingertip and keycap. badges = pendulum below the lanyards.
 
 [billie]
 effect = "blink"
@@ -23,13 +30,15 @@ effect = "blink"
 eyes = [[310, 321, 32, 32], [458, 271, 32, 32]]
 
 [billie-backup]
-effect = "blink"
+effect = "led"
+centre = [471, 568]
+colour = [48, 255, 144]
 eyes = [[366, 223, 33, 33], [522, 171, 33, 33]]
 
 [billie-billing]
-effect = "blink"
-open = true
-eyes = [[312, 114, 88, 96], [492, 60, 96, 98]]
+effect = "invoice"
+paper = [322, 610, 398, 250]
+eyes = [[306, 111, 96, 106], [488, 58, 102, 102]]
 
 [billie-birthday]
 effect = "flicker"
@@ -48,7 +57,9 @@ effect = "blink"
 eyes = [[378, 162, 29, 29], [505, 120, 29, 29]]
 
 [billie-easter]
-effect = "blink"
+effect = "ear"
+box = [0, 0, 320, 315]
+hinge = [277, 80]
 eyes = [[370, 278, 28, 29], [498, 236, 29, 29]]
 
 [billie-groundhog]
@@ -60,6 +71,7 @@ eyes_later = [[494, 432, 28, 33], [552, 420, 27, 31]]
 effect = "glow"
 kind = "candle"
 box = [398, 503, 135, 103]
+cat = [[501, 744], [551, 748]]
 
 [billie-newyear]
 effect = "twinkle"
@@ -75,15 +87,19 @@ eyes = [[505, 210, 33, 33]]
 eyes_later = [[674, 217, 27, 27]]
 
 [billie-pizza]
-effect = "blink"
+effect = "drip"
+box = [418, 660, 48, 192]
 eyes = [[345, 213, 35, 35], [508, 159, 35, 34]]
 
 [billie-programmers]
-effect = "blink"
+effect = "key"
+box = [435, 526, 84, 114]
 eyes = [[376, 241, 33, 34], [529, 184, 35, 34]]
 
 [billie-reinvent]
-effect = "blink"
+effect = "badges"
+box = [384, 458, 318, 245]
+hinge = [527, 460]
 open = true
 eyes = [[324, 130, 66, 58], [484, 92, 82, 38]]
 
@@ -106,3 +122,37 @@ bulbs = [[246, 513], [273, 756], [436, 834], [691, 752], [712, 507]]
 radius = 78
 stare = 1450
 eyes = [[335, 254, 34, 33], [493, 204, 34, 33]]
+
+[billie-platypus]
+effect = "chase"
+gleams = [[414, 513, 36, 100], [434, 505, 57, 160], [576, 512, 36, 100], [596, 505, 58, 170]]
+stare = 2550
+eyes = [[357, 209, 32, 32], [502, 160, 32, 32]]
+
+[billie-sysadmin]
+effect = "led"
+centre = [840, 335]
+colour = [255, 36, 20]
+eyes = [[351, 174, 35, 35], [511, 121, 34, 34]]
+
+[billie-friday13]
+effect = "chase"
+gleams = [[453, 548, 28, 90], [491, 538, 54, 120], [538, 531, 76, 200], [577, 526, 32, 95]]
+stare = 2800
+eyes = [[353, 172, 33, 33], [510, 122, 33, 33]]
+
+[billie-blackfriday]
+effect = "chase"
+gleams = [[116, 207, 57, 210], [896, 128, 62, 230], [659, 511, 52, 190]]
+stare = 2500
+eyes = [[369, 195, 30, 30], [502, 148, 30, 29]]
+
+[billie-freeze]
+effect = "blink"
+stare = 4800
+eyes = [[391, 217, 32, 31], [536, 169, 32, 32]]
+
+[billie-leapday]
+effect = "blink"
+eyes = [[186, 91, 20, 20], [273, 62, 20, 20]]
+eyes_later = [[708, 62, 20, 20], [795, 91, 20, 20]]

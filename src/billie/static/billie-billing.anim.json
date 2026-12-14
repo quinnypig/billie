@@ -1,23 +1,23 @@
 {
-  "root_gap": 3600,
+  "root_gap": 1900,
   "frames": [
     {
       "file": "billie-billing-anim1.png",
-      "x": 324,
-      "y": 76,
-      "gap": 60
+      "x": 311,
+      "y": 64,
+      "gap": 180
     },
     {
       "file": "billie-billing-anim2.png",
-      "x": 324,
-      "y": 76,
-      "gap": 130
+      "x": 307,
+      "y": 60,
+      "gap": 1250
     },
     {
       "file": "billie-billing-anim3.png",
-      "x": 324,
-      "y": 76,
-      "gap": 60
+      "x": 311,
+      "y": 64,
+      "gap": 150
     }
   ]
 }

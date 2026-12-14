@@ -1,0 +1,47 @@
+{
+  "root_gap": 1800,
+  "frames": [
+    {
+      "file": "billie-leapday-anim1.png",
+      "x": 188,
+      "y": 64,
+      "gap": 60
+    },
+    {
+      "file": "billie-leapday-anim2.png",
+      "x": 188,
+      "y": 64,
+      "gap": 130
+    },
+    {
+      "file": "billie-leapday-anim3.png",
+      "x": 188,
+      "y": 64,
+      "gap": 60
+    },
+    {
+      "file": "billie-leapday-anim4.png",
+      "x": 0,
+      "y": 0,
+      "gap": 1800
+    },
+    {
+      "file": "billie-leapday-anim5.png",
+      "x": 710,
+      "y": 64,
+      "gap": 60
+    },
+    {
+      "file": "billie-leapday-anim6.png",
+      "x": 710,
+      "y": 64,
+      "gap": 130
+    },
+    {
+      "file": "billie-leapday-anim7.png",
+      "x": 710,
+      "y": 64,
+      "gap": 60
+    }
+  ]
+}

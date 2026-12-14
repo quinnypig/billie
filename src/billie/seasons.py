@@ -11,28 +11,41 @@ is day-of-month and is always checked last.
 
 from __future__ import annotations
 
+import calendar
 import datetime
 from datetime import date, timedelta
 
 from dateutil.easter import easter
 
+
+def _easter_week(today: date) -> bool:
+    """Include the week before Easter Sunday and the following Monday."""
+    sunday = easter(today.year)
+    return sunday - timedelta(days=7) <= today <= sunday + timedelta(days=1)
+
+
+def _sysadmin_day(today: date) -> bool:
+    """Match the last Friday of July."""
+    day = today.month, today.day
+    return today.weekday() == calendar.FRIDAY and (7, 25) <= day <= (7, 31)
+
+
+def _black_friday(today: date) -> bool:
+    """Match the day after the fourth Thursday of November."""
+    day = today.month, today.day
+    return today.weekday() == calendar.FRIDAY and (11, 23) <= day <= (11, 29)
+
+
+def _programmers_day(today: date) -> bool:
+    """Day 256 falls a day earlier in leap years."""
+    return today == date(today.year, 1, 1) + timedelta(days=255)
+
+
+def _friday_13th(today: date) -> bool:
+    return today.weekday() == calendar.FRIDAY and today.day == 13  # noqa: PLR2004
+
+
 SEASONS: dict[str, dict] = {
-    "valentine": {
-        "dates": ((2, 12), (2, 15)),
-        "pic": "billie-valentine.txt",
-        "words": (
-            "commitment issues",
-            "reserved instances you never committed to",
-            "on-demand relationship",
-            "savings plan proposal",
-            "your love language is yaml",
-            "emotional availability SLA",
-            "it's not you it's your architecture",
-            "swipe left on that EC2 instance",
-            "long-term commitment discount",
-            "no I will not be your plus-one to the vendor dinner",
-        ),
-    },
     "newyear": {
         "dates": ((1, 1), (1, 1)),
         "pic": "billie-newyear.txt",
@@ -185,7 +198,7 @@ SEASONS: dict[str, dict] = {
         ),
     },
     "programmers": {
-        "dates": ((9, 13), (9, 13)),
+        "dates": _programmers_day,
         "pic": "billie-programmers.txt",
         "words": (
             "the 256th day, because of course it's 256",
@@ -228,8 +241,109 @@ SEASONS: dict[str, dict] = {
             "that's a latte spend this month",
         ),
     },
+    "sysadmin": {
+        "dates": _sysadmin_day,
+        "pic": "billie-sysadmin.txt",
+        "words": (
+            "the cake says please reset my password",
+            "I got you a day off. the pager disagrees",
+            "a heartfelt thank you from noreply",
+            "your gift is a ticket marked urgent",
+            "the intern remembered. management didn't",
+            "somebody actually read the runbook",
+            "I fixed the printer. tell no one",
+            "who put the pager in the cake",
+        ),
+    },
+    "blackfriday": {
+        "dates": _black_friday,
+        "pic": "billie-blackfriday.txt",
+        "words": (
+            "I saved a fortune by closing the tab",
+            "buy two regions, get a third invoice",
+            "doorbuster deal on last year's instances",
+            "the coupon excludes the thing you use",
+            "how much did we spend to save this much",
+            "my cart has a NAT gateway in it again",
+            "only three years left on today's deal",
+            "unsubscribe me from AWS Marketplace",
+        ),
+    },
+    "leapday": {
+        "dates": ((2, 29), (2, 29)),
+        "pic": "billie-leapday.txt",
+        "words": (
+            "which one of you is the read replica",
+            "we both think we're primary",
+            "the idempotency key was my birthday",
+            "one of us is a rounding error",
+            "I get this ticket every four years",
+            "why are there two of me on the invoice",
+            "exactly once delivery. exactly once delivery",
+            "somebody hardcoded 365 again",
+        ),
+    },
+    "friday13": {
+        "dates": _friday_13th,
+        "pic": "billie-friday13.txt",
+        "words": (
+            "please type yes to continue",
+            "the plan scrolled off the screen",
+            "whose account am I in",
+            "that minus sign looks important",
+            "you named the workspace default",
+            "this would be a hell of a time to read the plan",
+            "what do you mean, forces replacement",
+            "the black cat declined to review this PR",
+        ),
+    },
+    "valentine": {
+        "dates": ((2, 12), (2, 15)),
+        "pic": "billie-valentine.txt",
+        "words": (
+            "commitment issues",
+            "reserved instances you never committed to",
+            "on-demand relationship",
+            "savings plan proposal",
+            "your love language is yaml",
+            "emotional availability SLA",
+            "it's not you it's your architecture",
+            "swipe left on that EC2 instance",
+            "long-term commitment discount",
+            "no I will not be your plus-one to the vendor dinner",
+        ),
+    },
+    "platypus": {
+        # Leave the first three days to billing.
+        "dates": ((8, 4), (8, 31)),
+        "pic": "billie-platypus.txt",
+        "words": (
+            "a human in the wild. fascinating",
+            "quiet, it's opening the billing console",
+            "the male displays his conference badges",
+            "they migrate to Vegas every November",
+            "the juveniles appear to be running Kubernetes",
+            "I observe the humans. they observe nothing",
+            "another sighting of the elusive bucket owner",
+            "please stop tagging the wildlife as prod",
+        ),
+    },
+    "freeze": {
+        "dates": ((12, 27), (12, 31)),
+        "pic": "billie-freeze.txt",
+        "words": (
+            "which part of freeze was unclear",
+            "I'll thaw out before that PR gets reviewed",
+            "just a tiny little schema migration",
+            "the change board is out until January",
+            "put the keyboard down and go home",
+            "apparently DNS doesn't count as a change",
+            "the invoice continues to accrue",
+            "who approved the exception to the exception",
+        ),
+    },
     "easter": {
-        "dates": "dynamic",
+        "dates": _easter_week,
         "pic": "billie-easter.txt",
         "words": (
             "orphaned resources",
@@ -327,23 +441,6 @@ SEASONS: dict[str, dict] = {
 }
 
 
-def _easter_range(year: int) -> tuple[date, date]:
-    """Return the (start, end) inclusive date range for Easter season.
-
-    Spans from 7 days before Easter Sunday through 1 day after.
-    """
-    sunday = easter(year)
-    return (sunday - timedelta(days=7), sunday + timedelta(days=1))
-
-
-def _check_fixed_dates(today: date, season: dict) -> bool:
-    """Check whether today falls within a fixed-date season range."""
-    (start_month, start_day), (end_month, end_day) = season["dates"]
-    start = date(today.year, start_month, start_day)
-    end = date(today.year, end_month, end_day)
-    return start <= today <= end
-
-
 def get_current_season(today: date | None = None) -> str | None:
     """Detect the current season based on a date.
 
@@ -358,11 +455,13 @@ def get_current_season(today: date | None = None) -> str | None:
         if name == "billing":
             continue
 
-        if season["dates"] == "dynamic":
-            start, end = _easter_range(today.year)
-            if start <= today <= end:
-                return name
-        elif _check_fixed_dates(today, season):
+        dates = season["dates"]
+        # Compare month/day pairs without constructing Feb 29 in ordinary years.
+        if callable(dates):
+            matches = dates(today)
+        else:
+            matches = dates[0] <= (today.month, today.day) <= dates[1]
+        if matches:
             return name
 
     billing = SEASONS["billing"]

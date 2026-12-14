@@ -160,9 +160,14 @@ class Billie:
         if not manifest.is_file():
             return
         spec = json.loads(manifest.read_text(encoding="utf-8"))
+        frames = spec["frames"]
+        if orders := spec.get("bulb_orders"):
+            # The terminal loops this draw after we exit. Leave the blink intact.
+            order = random.choice(orders)
+            frames[: len(order)] = [frames[i] for i in order]
         self.anim_frames = [
             (ROOT.joinpath(f["file"]).read_bytes(), f["x"], f["y"], f["gap"])
-            for f in spec["frames"]
+            for f in frames
         ]
         self.anim_root_gap = spec["root_gap"]
 
@@ -366,29 +371,7 @@ def setup_arguments():
         default=30,
     )
 
-    season_choices = [
-        "valentine",
-        "easter",
-        "earth",
-        "halloween",
-        "reinvent",
-        "xmas",
-        "birthday",
-        "newyear",
-        "groundhog",
-        "pizza",
-        "piday",
-        "backup",
-        "aprilfools",
-        "starwars",
-        "towel",
-        "cheese",
-        "programmers",
-        "pirate",
-        "coffee",
-        "billing",
-        "none",
-    ]
+    season_choices = [*seasons.SEASONS, "none"]
     parser.add_argument(
         "-s",
         "--season",

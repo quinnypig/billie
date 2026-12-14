@@ -1,0 +1,47 @@
+{
+  "root_gap": 2800,
+  "frames": [
+    {
+      "file": "billie-friday13-anim1.png",
+      "x": 426,
+      "y": 521,
+      "gap": 90
+    },
+    {
+      "file": "billie-friday13-anim2.png",
+      "x": 438,
+      "y": 485,
+      "gap": 120
+    },
+    {
+      "file": "billie-friday13-anim3.png",
+      "x": 463,
+      "y": 456,
+      "gap": 200
+    },
+    {
+      "file": "billie-friday13-anim4.png",
+      "x": 546,
+      "y": 495,
+      "gap": 95
+    },
+    {
+      "file": "billie-friday13-anim5.png",
+      "x": 358,
+      "y": 126,
+      "gap": 60
+    },
+    {
+      "file": "billie-friday13-anim6.png",
+      "x": 357,
+      "y": 126,
+      "gap": 130
+    },
+    {
+      "file": "billie-friday13-anim7.png",
+      "x": 358,
+      "y": 126,
+      "gap": 60
+    }
+  ]
+}

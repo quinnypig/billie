@@ -113,9 +113,14 @@ eyes = [[x, y, w, h], [x, y, w, h]]
 If the costume has something that ought to move, use a prop effect instead:
 `flicker` (candle flames), `steam` (wisps over a cup or pie), `glow` (a
 lightsaber, or a jack-o'-lantern lighting up), `twinkle` (glitter), or `pulse`
-(hearts). For Christmas, `chase` lights each bulb in order and then plays the
-blink. Set `bulbs` to the centre of each coloured bulb, avoiding the white
-highlights. The comments at the top of `animations.toml` cover each effect's keys.
+(hearts). For Christmas, `chase` lights each bulb once and then plays the
+blink. List the centres of the coloured bulbs in order along the wire in
+`bulbs`, avoiding white highlights. The builder saves the orders that skip
+adjacent bulbs. Each invocation picks one at random for the terminal to loop.
+For reflections that follow a fixed path, use `gleams` instead of `bulbs`.
+The drive and pager share the `led` double flash. The `ear`, `badges`, `invoice`,
+`drip`, and `key` effects depend on the specific drawing. Check the moving
+joint and the edges of its patch after changing the art.
 Terminals hold every frame as a full decoded image. Keep to eight extra frames
 by sequencing effects instead of generating every combination.
 
@@ -132,16 +137,14 @@ like and package them with `animate.py pack`.
 
 ## Wire the season into the code
 
-1. **`src/billie/seasons.py`** — add an entry to `SEASONS`. Calendar seasons use
-   a `dates` tuple `((start_month, start_day), (end_month, end_day))` (inclusive;
-   a single day repeats it, e.g. `((7, 28), (7, 28))`). Give it `"pic":
-   "billie-<season>.txt"` and a `words` pool — the seasonal words *replace* the
-   default pool, so make them all count.
-2. **`src/billie/core.py`** — add `"<season>"` to `season_choices` so
-   `--season <season>` works.
-3. **`tests/test_seasons.py`** — bump the season-count test, add the name to the
-   expected set, and add detection cases (on the day, and the days on either
-   side).
+1. Add an entry to `SEASONS` in `src/billie/seasons.py`. The CLI gets its
+   choices directly from those keys. Set `pic` to `billie-<season>.txt` and
+   give it a `words` pool. Seasonal words replace the default pool.
+2. Use an inclusive `dates` range of month/day pairs for fixed dates.
+   Repeat the pair for a single day, as in `((7, 28), (7, 28))`. For moving
+   dates, supply a predicate taking a date and returning a boolean.
+3. Add the name to the expected set in `tests/test_seasons.py` and test the
+   boundaries and any dates that overlap other seasons.
 
 Then:
 

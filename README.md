@@ -43,14 +43,18 @@ Billie is Corey Quinn's long-suffering platypus executive assistant. He manages 
 
 ## Seasons
 
-Billie dresses for the occasion. By default he auto-detects the date and picks a
-seasonal look and a themed set of judgments. There are twenty of them: the
-expected — Valentine's, Easter, Earth Day, Halloween, re:Invent, the holidays,
-the first few days of the month (billing season), one very specific birthday —
-and an increasingly unhinged pile of the unexpected: New Year's, Groundhog Day,
-Pizza Day, Pi Day, World Backup Day, April Fools', Star Wars Day, Towel Day,
-Cheese Day, Programmers' Day, Talk Like a Pirate Day, and International Coffee
-Day. Force one with `--season`, or `--season none` to opt out.
+Billie picks from 26 seasonal looks and their accompanying judgments by
+date (UTC). Run `billie --help` for the full list, `billie --season freeze`
+to start the change freeze early, or `billie --season none` to opt out.
+
+| Try it | When Billie shows up |
+| --- | --- |
+| `billie -s leapday` | February 29. Both of him. |
+| `billie -s friday13` | Friday the 13th, unless it's Programmers' Day |
+| `billie -s sysadmin` | Last Friday of July, unless it's the July 28 birthday |
+| `billie -s platypus` | August 4–31 for Platypus Month, after billing and except Friday the 13th |
+| `billie -s blackfriday` | Friday after US Thanksgiving, even during re:Invent |
+| `billie -s freeze` | December 27–31. Only his eyes can move. |
 
 In Kitty or Ghostty 1.4+, Billie is animated, and keeps going after billie
 exits because the terminal runs the animation itself. Mostly he blinks at you,
@@ -58,7 +62,14 @@ slowly, after a long stare. Some costumes get more: the birthday candle
 flickers, the coffee and the pie steam, the lightsaber hums, the
 jack-o'-lantern lights up, the New Year's top hat glitters, and the valentine
 hearts beat. The groundhog blinks too, right after Billie does. At Christmas,
-the lights twinkle across his sweater. He blinks once in response.
+the lights on his sweater twinkle in a randomly chosen order each time you
+run Billie. He blinks once in response.
+
+Watch the drive light on World Backup Day. Then look at the other end of
+the cable. On Programmers' Day (day 256), Billie presses a single key.
+The pizza drips, the bunny ear flops, and the Halloween cat opens its eyes
+when the pumpkin goes dark. At re:Invent his badges swing as he nods off.
+The invoice unrolls on billing days. That wakes him up.
 
 Adding a new season — art and all — is documented in
 [docs/seasonal-art.md](docs/seasonal-art.md).

@@ -1,20 +1,44 @@
 {
-  "root_gap": 3600,
+  "root_gap": 2200,
   "frames": [
     {
       "file": "billie-backup-anim1.png",
+      "x": 434,
+      "y": 532,
+      "gap": 150
+    },
+    {
+      "file": "billie-backup-anim2.png",
+      "x": 0,
+      "y": 0,
+      "gap": 110
+    },
+    {
+      "file": "billie-backup-anim3.png",
+      "x": 434,
+      "y": 532,
+      "gap": 240
+    },
+    {
+      "file": "billie-backup-anim4.png",
+      "x": 0,
+      "y": 0,
+      "gap": 380
+    },
+    {
+      "file": "billie-backup-anim5.png",
       "x": 370,
       "y": 175,
       "gap": 60
     },
     {
-      "file": "billie-backup-anim2.png",
+      "file": "billie-backup-anim6.png",
       "x": 370,
       "y": 175,
       "gap": 130
     },
     {
-      "file": "billie-backup-anim3.png",
+      "file": "billie-backup-anim7.png",
       "x": 370,
       "y": 175,
       "gap": 60

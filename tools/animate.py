@@ -8,7 +8,7 @@ sent alongside the still PNG. To keep that data small, each frame ships as a
 terminal composes it onto the root frame (c=1) with plain replacement (X=1).
 
 Terminals keep every frame as a full decoded image (about 3.6 MB at 1000px),
-so each animation sticks to one effect and a handful of frames.
+so each animation uses at most eight patches.
 
 Each animated PNG is listed in animations.toml (next to this script) with an
 effect and the pixel boxes it works on. Output, next to the PNG:
@@ -37,11 +37,12 @@ import random
 import shutil
 import subprocess
 from collections import deque
+from itertools import permutations
 from pathlib import Path
 from statistics import median
 
 import tomllib
-from PIL import Image, ImageChops
+from PIL import Image, ImageChops, ImageDraw
 
 CONFIG = Path(__file__).with_name("animations.toml")
 STATIC = Path(__file__).resolve().parents[1] / "src" / "billie" / "static"
@@ -303,6 +304,195 @@ def blink(base, spec):
     return (stare // 2 if len(groups) > 1 else stare), frames
 
 
+def _then_blink(base, spec, frames):
+    """Let the prop settle before Billie reacts."""
+    _, reaction = blink(base, spec)
+    return 2200, [*frames, (base, 380), *reaction]
+
+
+def led(base, spec):
+    """A double flash from an unplugged backup drive or a very live pager."""
+    x, y = spec["centre"]
+    lit = base.copy()
+    draw = ImageDraw.Draw(lit, "RGBA")
+    for dx in range(-38, 39):
+        for dy in range(-38, 39):
+            strength = max(0, 1 - math.hypot(dx, dy) / 39) ** 2
+            if not strength:
+                continue
+            pos = x + dx, y + dy
+            pixel = base.getpixel(pos)
+            rgb = [
+                round(c + (255 - c) * strength * light / 255)
+                for c, light in zip(pixel[:3], spec["colour"])
+            ]
+            lit.putpixel(pos, (*rgb, pixel[3]))
+    draw.ellipse((x - 12, y - 12, x + 12, y + 12), fill=tuple(spec["colour"]))
+    draw.ellipse((x - 7, y - 7, x + 7, y + 7), fill="white")
+    return _then_blink(base, spec, [(lit, 150), (base, 110), (lit, 240)])
+
+
+def _mesh(crop, source, step=6):
+    """Map patch corners back to their source coordinates, with smooth joints."""
+    w, h = crop.size
+    mesh = []
+    for y in range(0, h, step):
+        for x in range(0, w, step):
+            r, b = min(x + step, w), min(y + step, h)
+            quad = (*source(x, y), *source(x, b), *source(r, b), *source(r, y))
+            mesh.append(((x, y, r, b), quad))
+    return crop.transform(
+        crop.size, Image.Transform.MESH, mesh, Image.Resampling.BICUBIC
+    )
+
+
+def _pull(piece, start, end, shift):
+    """Slide a horizontal band, keeping all four edges attached."""
+    w, h = piece.size
+
+    def source(x, y):
+        inset = min(x, w - x, 0.23 * w) / (0.23 * w)
+        distance = shift * inset
+        weight = min(1, y / (start + distance), (h - y) / (h - end - distance))
+        return x, y - distance * weight
+
+    return _mesh(piece, source)
+
+
+def key(base, spec):
+    """Depress one key and the fingertip resting on it, then spring back."""
+    box = _box(spec["box"])
+    crop = base.crop(box)
+    frames = []
+    for shift, gap in ((5, 60), (11, 180), (4, 70)):
+        piece = _pull(crop, 61, 93, shift)
+        frames.append((_with(base, [(piece, box[:2])]), gap))
+    return _then_blink(base, spec, frames)
+
+
+def invoice(base, spec):
+    """Feed out the invoice as the eyes grow wider, then reel it back in."""
+    box = _box(spec["paper"])
+    paper = base.crop(box)
+    eyes = []
+    for eye in spec["eyes"]:
+        rect = _box(eye)
+        crop = base.crop(rect)
+        w, h = crop.size
+        dark = {p for p in _all(crop) if max(crop.getpixel(p)[:3]) <= DARK_MAX}
+        outline = max(_components(dark, w, h), key=len)
+        eyes.append((rect, _layer(crop, _grow(_span_fill(outline), 1, w, h))))
+    frames = []
+    for length, gap in ((28, 180), (62, 1250)):
+        pieces = [(_pull(paper, 52, 164, length), box[:2])]
+        for rect, eye in eyes:
+            scale = 1 + length / 410
+            anchor = (eye.width / 2, eye.height / 2)
+            wide = _affine(eye, scale, scale, 0, anchor)
+            pieces.append((Image.alpha_composite(base.crop(rect), wide), rect[:2]))
+        frames.append((_with(base, pieces), gap))
+    return 1900, [*frames, (frames[0][0], 150)]
+
+
+def ear(base, spec):
+    """Fold the dangling end outward while the pink hood stays put."""
+    box = _box(spec["box"])
+    crop = base.crop(box)
+    hx, hy = spec["hinge"]
+
+    def swing(angle):
+        def source(x, y):
+            # The tip rotates freely. Ease the motion out near the fold.
+            u, v = x - hx, y - hy
+            a = math.radians(angle * max(0, min(1, -u / 155)))
+            return (
+                hx + u * math.cos(a) - v * math.sin(a),
+                hy + u * math.sin(a) + v * math.cos(a),
+            )
+
+        return _mesh(crop, source)
+
+    half = swing(-14)
+    raised = swing(-31)
+    frames = [
+        (_with(base, [(flap, box[:2])]), gap)
+        for flap, gap in ((half, 120), (raised, 260), (half, 90))
+    ]
+    return _then_blink(base, spec, frames)
+
+
+def badges(base, spec):
+    """Swing the pass bundle around its clips as the eyelids droop."""
+    box = _box(spec["box"])
+    crop = base.crop(box)
+    w, h = crop.size
+    hx, hy = spec["hinge"]
+    pivot = hx - box[0], hy - box[1]
+
+    def swing(angle):
+        def source(x, y):
+            # Ease the swivel in below the clips. The upper straps stay fixed.
+            amount = max(0, min(1, y / 86, (x - 17) / 32, (w - x) / 28, (h - y) / 26))
+            a = math.radians(angle * amount)
+            u, v = x - pivot[0], y - pivot[1]
+            return (
+                pivot[0] + u * math.cos(a) - v * math.sin(a),
+                pivot[1] + u * math.sin(a) + v * math.cos(a),
+            )
+
+        return _mesh(crop, source)
+
+    frames = []
+    for angle, closed, gap in (
+        (-6, 0, 220),
+        (0, 0.4, 140),
+        (6, 0.65, 260),
+        (0, 0.85, 160),
+        (-4, 1, 590),
+        (0, 0.45, 140),
+    ):
+        parts = [_eyelid(base, eye, closed, open_eye=True) for eye in spec["eyes"]]
+        if angle:
+            parts.append((swing(angle), box[:2]))
+        frames.append((_with(base, parts), gap))
+    return 1700, frames
+
+
+def drip(base, spec):
+    """Stretch a thread of mozzarella, pinch it off and let the drop fall."""
+    box = _box(spec["box"])
+    crop = base.crop(box)
+    w, h = crop.size
+    # The strand is the only dark outline entering from the top of the box.
+    dark = {p for p in _all(crop) if max(crop.getpixel(p)[:3]) <= DARK_MAX}
+    strand = _grow(_span_fill(max(_components(dark, w, h), key=len)), 1, w, h)
+    bare = _inpaint(crop, strand)
+    tip = _layer(crop, strand).crop((0, 0, w, 56))
+    frames = []
+    for length, drop, gap in (
+        (82, 0, 170),
+        (116, 0, 240),
+        (55, 118, 100),
+        (32, 166, 110),
+        (36, 0, 420),
+    ):
+        piece = bare.copy()
+        # Keep the rounded end at its original size while the neck stretches.
+        neck = tip.crop((0, 0, w, 30)).resize(
+            (w, length - 26), Image.Resampling.BICUBIC
+        )
+        piece.alpha_composite(neck)
+        piece.alpha_composite(tip.crop((0, 30, w, 56)), (0, length - 26))
+        if drop:
+            draw = ImageDraw.Draw(piece)
+            draw.ellipse(
+                (11, drop - 18, 35, drop + 16), fill="#ffdc55", outline=OUTLINE, width=5
+            )
+            draw.ellipse((18, drop - 8, 22, drop + 1), fill="#ffecaa")
+        frames.append((_with(base, [(piece, box[:2])]), gap))
+    return 1700, [*frames, *blink(base, spec)[1]]
+
+
 def steam(base, spec):
     """Light wisps sway side to side, more at the top than at the source."""
     box = _box(spec["box"])
@@ -396,6 +586,15 @@ def glow(base, spec):
                 rgb = [c + (glow_c - c) * t for c, glow_c in zip((r, g, b), color)]
                 dst[p] = (*(round(c) for c in rgb), a)
         frames.append((_with(base, [(out, box[:2])]), gap))
+    if "cat" in spec:
+        for opening, gap in ((4, 100), (12, 940), (3, 90)):
+            frame = base.copy()
+            draw = ImageDraw.Draw(frame)
+            for x, y in spec["cat"]:
+                draw.ellipse((x - 15, y - opening, x + 15, y + opening), fill="#c7ff54")
+                draw.ellipse((x - 3, y - opening, x + 3, y + opening), fill="#171824")
+            frames.append((frame, gap))
+        root_gap = 690
     return root_gap, frames
 
 
@@ -451,12 +650,16 @@ def twinkle(base, spec):
 
 
 def chase(base, spec):
-    """Light one bulb at a time, then blink at the whole performance."""
+    """Light the bulbs or catch the light on glossy props, then blink."""
     # Sequence the lights and blink so each patch covers just one bulb or the eyes.
     rest, blink_frames = blink(base, spec)
     frames = []
-    radius = spec["radius"]
-    for cx, cy in spec["bulbs"]:
+    lights = (
+        [(x, y, spec["radius"], 290) for x, y in spec["bulbs"]]
+        if "bulbs" in spec
+        else spec["gleams"]
+    )
+    for cx, cy, radius, gap in lights:
         frame = base.copy()
         dst = frame.load()
         color = dst[cx, cy][:3]
@@ -480,7 +683,7 @@ def chase(base, spec):
                     for c, light in zip((r, g, b), color)
                 ]
                 dst[x, y] = (*rgb, a)
-        frames.append((frame, 290))
+        frames.append((frame, gap))
     return rest, frames + blink_frames
 
 
@@ -519,6 +722,12 @@ def pulse(base, spec):
 
 
 EFFECTS = {
+    "led": led,
+    "ear": ear,
+    "badges": badges,
+    "key": key,
+    "drip": drip,
+    "invoice": invoice,
     "flicker": flicker,
     "blink": blink,
     "steam": steam,
@@ -532,7 +741,23 @@ EFFECTS = {
 # --- packaging ------------------------------------------------------------------
 
 
-def pack(png: Path, base: Image.Image, frames: list, root_gap: int) -> Path:
+def _bulb_orders(count: int) -> list[tuple[int, ...]]:
+    """Enumerate once at build time. Consecutive lights must skip a neighbour."""
+    return [
+        order
+        for order in permutations(range(count))
+        if all(abs(a - b) > 1 for a, b in zip(order, order[1:]))
+    ]
+
+
+def pack(
+    png: Path,
+    base: Image.Image,
+    frames: list,
+    root_gap: int,
+    *,
+    bulb_orders: list[tuple[int, ...]] | None = None,
+) -> Path:
     """Write per-frame patches and the manifest next to the base PNG."""
     stem = png.stem
     for old in png.parent.glob(f"{stem}-anim*.png"):
@@ -551,9 +776,10 @@ def pack(png: Path, base: Image.Image, frames: list, root_gap: int) -> Path:
         cmd = [oxipng, "-o", "4", "--strip", "safe", "-q", *patches]
         subprocess.run(cmd, check=True)  # noqa: S603
     manifest = png.with_name(f"{stem}.anim.json")
-    manifest.write_text(
-        json.dumps({"root_gap": root_gap, "frames": entries}, indent=2) + "\n"
-    )
+    spec = {"root_gap": root_gap, "frames": entries}
+    if bulb_orders:
+        spec["bulb_orders"] = bulb_orders
+    manifest.write_text(json.dumps(spec, indent=2) + "\n")
     return manifest
 
 
@@ -577,9 +803,13 @@ def _build(stems: list[str], preview_dir: Path | None) -> None:
         png = STATIC / f"{stem}.png"
         base = Image.open(png).convert("RGBA")
         root_gap, frames = EFFECTS[spec["effect"]](base, spec)
-        manifest = pack(png, base, frames, root_gap)
+        orders = _bulb_orders(len(spec["bulbs"])) if "bulbs" in spec else []
+        manifest = pack(png, base, frames, root_gap, bulb_orders=orders)
         if preview_dir:
             preview_dir.mkdir(parents=True, exist_ok=True)
+            if orders:
+                order = random.choice(orders)
+                frames[: len(order)] = [frames[i] for i in order]
             preview(base, frames, root_gap, preview_dir / f"{stem}.gif")
         print(f"{manifest.name}: {spec['effect']}, {len(frames)} frames")
 

@@ -1,5 +1,6 @@
 """Tests for Kitty graphics protocol integration into core.py."""
 
+import json
 import re
 from io import StringIO
 from types import SimpleNamespace
@@ -196,6 +197,23 @@ class TestPrintBillieNonKittyMode:
 
 class TestAnimation:
     """Seasons with an .anim.json get animated where the terminal can play it."""
+
+    def test_christmas_lights_skip_neighbours_then_blink(self):
+        b = _make_billie(season="xmas")
+        spec = json.loads(ROOT.joinpath("billie-xmas.anim.json").read_text("utf-8"))
+        orders = spec["bulb_orders"]
+        assert len(set(map(tuple, orders))) == 14  # noqa: PLR2004
+        for order in orders:
+            assert sorted(order) == list(range(5))
+            assert all(abs(i - j) > 1 for i, j in zip(order, order[1:]))
+            with patch("billie.core.random.choice", return_value=order) as choose:
+                b.load_animation(ROOT.joinpath("billie-xmas.png"))
+            choose.assert_called_once_with(orders)
+            expected = [spec["frames"][i] for i in [*order, 5, 6, 7]]
+            assert b.anim_frames == [
+                (ROOT.joinpath(f["file"]).read_bytes(), f["x"], f["y"], f["gap"])
+                for f in expected
+            ]
 
     @patch("billie.kitty.supports_animation", return_value=True)
     @patch("billie.kitty.is_kitty_capable", return_value=True)
