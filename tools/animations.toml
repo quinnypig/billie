@@ -11,6 +11,7 @@
 #   glow     box + kind = "saber" (blue blade) or "candle" (dark cutouts that
 #            light up, e.g. a jack-o'-lantern face).
 #   twinkle  box = a dark glittery area that sparkles.
+#   chase    bulbs = [x, y] centres in order, radius = glow size, then blink.
 #   pulse    boxes = shapes on transparent background that beat like hearts.
 
 [billie]
@@ -100,5 +101,8 @@ effect = "pulse"
 boxes = [[62, 12, 182, 176], [236, 0, 72, 76], [44, 170, 68, 66]]
 
 [billie-xmas]
-effect = "blink"
-eyes = [[339, 269, 34, 33], [499, 216, 34, 33]]
+effect = "chase"
+bulbs = [[246, 513], [273, 756], [436, 834], [691, 752], [712, 507]]
+radius = 78
+stare = 1450
+eyes = [[335, 254, 34, 33], [493, 204, 34, 33]]

@@ -113,9 +113,11 @@ eyes = [[x, y, w, h], [x, y, w, h]]
 If the costume has something that ought to move, use a prop effect instead:
 `flicker` (candle flames), `steam` (wisps over a cup or pie), `glow` (a
 lightsaber, or a jack-o'-lantern lighting up), `twinkle` (glitter), or `pulse`
-(hearts). The comments at the top of `animations.toml` cover each one's keys.
-Keep it to one effect: terminals hold every frame as a full decoded image, so
-a blink plus a flicker would multiply the frame count.
+(hearts). For Christmas, `chase` lights each bulb in order and then plays the
+blink. Set `bulbs` to the centre of each coloured bulb, avoiding the white
+highlights. The comments at the top of `animations.toml` cover each effect's keys.
+Terminals hold every frame as a full decoded image. Keep to eight extra frames
+by sequencing effects instead of generating every combination.
 
 Then build it and look at the preview GIF:
 

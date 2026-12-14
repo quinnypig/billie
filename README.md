@@ -57,7 +57,8 @@ exits because the terminal runs the animation itself. Mostly he blinks at you,
 slowly, after a long stare. Some costumes get more: the birthday candle
 flickers, the coffee and the pie steam, the lightsaber hums, the
 jack-o'-lantern lights up, the New Year's top hat glitters, and the valentine
-hearts beat. The groundhog blinks too, right after Billie does.
+hearts beat. The groundhog blinks too, right after Billie does. At Christmas,
+the lights twinkle across his sweater. He blinks once in response.
 
 Adding a new season — art and all — is documented in
 [docs/seasonal-art.md](docs/seasonal-art.md).

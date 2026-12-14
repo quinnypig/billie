@@ -450,6 +450,40 @@ def twinkle(base, spec):
     return 150, frames
 
 
+def chase(base, spec):
+    """Light one bulb at a time, then blink at the whole performance."""
+    # Sequence the lights and blink so each patch covers just one bulb or the eyes.
+    rest, blink_frames = blink(base, spec)
+    frames = []
+    radius = spec["radius"]
+    for cx, cy in spec["bulbs"]:
+        frame = base.copy()
+        dst = frame.load()
+        color = dst[cx, cy][:3]
+        for dy in range(-radius, radius + 1):
+            for dx in range(-radius, radius + 1):
+                x, y = cx + dx, cy + dy
+                dist = math.hypot(dx, dy) / radius
+                if dist >= 1 or not (0 <= x < base.width and 0 <= y < base.height):
+                    continue
+                # Screen the bulb's own colour over the nearby knit, with
+                # a white-hot centre and four tapered points of light.
+                halo = (1 - dist**2) ** 3
+                core = max(0, 1 - (dist * 2.7) ** 2)
+                ray = max(abs(dx), abs(dy)) / radius
+                width = radius * 0.15 * (1 - ray) ** 3
+                star = min(1, max(0, width + 0.5 - min(abs(dx), abs(dy))))
+                white = max(core, star * (1 - ray**4))
+                r, g, b, a = dst[x, y]
+                rgb = [
+                    round(255 - (255 - c) * (1 - halo * light / 255) * (1 - white))
+                    for c, light in zip((r, g, b), color)
+                ]
+                dst[x, y] = (*rgb, a)
+        frames.append((frame, 290))
+    return rest, frames + blink_frames
+
+
 def pulse(base, spec):
     """Shapes on a transparent background beat like a heart: lub, dub, rest.
 
@@ -490,6 +524,7 @@ EFFECTS = {
     "steam": steam,
     "glow": glow,
     "twinkle": twinkle,
+    "chase": chase,
     "pulse": pulse,
 }
 
